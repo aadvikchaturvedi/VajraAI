@@ -137,6 +137,14 @@ npm run dev              # http://localhost:5173, set VITE_API_URL if the server
 
 Then register, upload `dummy.csv` (include `estimated_cost` and `num_bidders` columns to get the procurement rules), click **Start Analysis** on the Analyze page, and look at Dashboard / Anomalies / Vendors.
 
+**Tests**
+
+```bash
+cd ml-service && pytest tests -q
+```
+
+Seven smoke tests load the committed weights and score `dummy.csv` through `/detect`: one score per row, deterministic output, sparse rows marked `LOW_CONFIDENCE`, request validation, and the no-model fallback. CI (`.github/workflows/ci.yml`) runs them on pushes and PRs to `main`. There are no server or client tests yet.
+
 **Retraining**
 
 Download `train_transaction.csv` from Kaggle into `ieee-fraud-detection/` (it is ~652 MB and not tracked), then:
@@ -165,5 +173,5 @@ Other team members built the React client and its earlier prototypes (Vineeta, R
 - **Synthetic app fields.** During training, `department`, `location` and `vendor_id` are random values (`add_synthetic_app_fields`), so the model has learned nothing real about them.
 - **Relative risk levels.** HIGH/MEDIUM come from percentiles of the current batch, so about 5% of any upload is labelled HIGH even when nothing is wrong.
 - **Optimistic metrics.** Each fold reports its best epoch on the validation fold itself, and there is no held-out test split. Fold 1 peaked at epoch 1 and fell to 0.573 by epoch 12.
-- **Auth.** `authMiddleware` is imported in `server.js` but not applied to the API routes, so only the client-side `ProtectedRoute` guards them.
+- **Auth.** API routes other than `/api/auth` now require a valid JWT (`authenticate` in `server.js`). Role checks (`authorize`) are still not applied anywhere.
 - `/api/analyze` re-scores the whole `transactions` table and clears `anomaly_results` on every run.

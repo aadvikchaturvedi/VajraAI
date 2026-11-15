@@ -29,12 +29,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/auth", authRoutes);
-app.use("/api/upload", uploadRoutes);
-app.use("/api/analyze", analyzeRoutes);
-app.use("/api/dashboard", dashboardRoutes);
-app.use("/api/anomalies", anomalyRoutes);
-app.use("/api/heatmap", heatmapRoutes);
-app.use("/api/vendors", require("./routes/vendors"));
+// Everything except /api/auth needs a valid JWT.
+app.use("/api/upload", authenticate, uploadRoutes);
+app.use("/api/analyze", authenticate, analyzeRoutes);
+app.use("/api/dashboard", authenticate, dashboardRoutes);
+app.use("/api/anomalies", authenticate, anomalyRoutes);
+app.use("/api/heatmap", authenticate, heatmapRoutes);
+app.use("/api/vendors", authenticate, require("./routes/vendors"));
 
 app.get("/", (req, res) => {
     res.json({ message: "VajraAI backend running..." });

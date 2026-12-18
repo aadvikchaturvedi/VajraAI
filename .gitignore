@@ -6,3 +6,14 @@ ieee-fraud-detection/train_transaction.csv
 # Python cache
 __pycache__/
 *.pyc
+# Python virtualenv
+venv/
+.venv/
+ml-service/.venv/
+node_modules/
+# VajraAI build outputs: models, artifacts, samples, work data (never tracked)
+artifacts/
+data/
+*.parquet
+*.lgb.txt
+.env.local

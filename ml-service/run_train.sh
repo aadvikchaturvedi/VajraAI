@@ -1,4 +1,5 @@
 #!/bin/bash
+# LEGACY: trains the old transformer prototype. Use `python -m vajra.cli train` instead.
 # Train the IEEE-CIS Transformer model
 # Usage: ./run_train.sh [--subset N]
 

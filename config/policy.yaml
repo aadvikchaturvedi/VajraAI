@@ -1,0 +1,23 @@
+# Decision policy (vajra.policy). Order of precedence:
+#  1. block list -> BLOCK, allow list -> ALLOW (short-circuit, still logged)
+#  2. base action from risk level (model) or, when degraded, from the degraded table
+#  3. escalation: an ACTIVE rule hit raises the action to at least severity_floor[severity]
+# UNKNOWN rule results never raise or lower the action; they are reported.
+version: "policy-2026.12.17-1"
+risk_action:
+  LOW: ALLOW
+  MEDIUM: STEP_UP
+  HIGH: REVIEW
+  CRITICAL: BLOCK
+severity_floor:
+  LOW: ALLOW
+  MEDIUM: STEP_UP
+  HIGH: REVIEW
+# Used when the model is skipped or failed (degraded=true). By amount band.
+degraded:
+  amount_bands:
+    - { max: 100, action: ALLOW }
+    - { max: 1000, action: STEP_UP }
+    - { max: null, action: REVIEW }
+step_up_hint: OTP
+alert_on: [REVIEW, BLOCK]

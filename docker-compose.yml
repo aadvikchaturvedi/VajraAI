@@ -1,0 +1,91 @@
+# VajraAI core stack (CORE_SCOPE C1). Secrets come from ./.env (see .env.example).
+name: vajra
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vajra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: vajra
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/pg-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vajra -d vajra"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    command: ["npm", "run", "migrate"]
+    environment:
+      DATABASE_URL: postgres://vajra:${POSTGRES_PASSWORD}@postgres:5432/vajra
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  platform-api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgres://vajra:${POSTGRES_PASSWORD}@postgres:5432/vajra
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      API_KEY_PEPPER: ${API_KEY_PEPPER:?API_KEY_PEPPER is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  decision-service:
+    build:
+      context: .
+      dockerfile: ml-service/Dockerfile.decision
+    environment:
+      DATABASE_URL: postgresql://vajra:${POSTGRES_PASSWORD}@postgres:5432/vajra
+      API_KEY_PEPPER: ${API_KEY_PEPPER:?API_KEY_PEPPER is required}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-8}
+      DECISION_BUDGET_MS: ${DECISION_BUDGET_MS:-50}
+      WEB_CONCURRENCY: ${DECISION_WORKERS:-4}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  batch-worker:
+    build:
+      context: .
+      dockerfile: ml-service/Dockerfile.worker
+    environment:
+      DATABASE_URL: postgresql://vajra:${POSTGRES_PASSWORD}@postgres:5432/vajra
+      TOKEN_KEY: ${TOKEN_KEY:?TOKEN_KEY is required}
+      DATA_DIR: /data/in
+      WORK_DIR: /data/work
+      ARTIFACT_DIR: /artifacts
+    volumes:
+      - ./data:/data/in:ro
+      - ./ieee-fraud-detection:/data/in/ieee:ro
+      - ./artifacts:/artifacts
+      - worker-data:/data/work
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      - platform-api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  worker-data:

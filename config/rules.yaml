@@ -1,0 +1,67 @@
+# VajraAI starter ruleset (vajra.rules). Safe DSL: comparisons, and/or/not, + - * /,
+# numbers, strings, feature names. A rule whose inputs are missing evaluates to UNKNOWN.
+# requires: which input groups the rule needs (request | features | profile | enrichment).
+version: "rules-2026.12.17-1"
+rules:
+  - id: CARD_VELOCITY_1H
+    expr: "card_cnt_1h >= 8"
+    requires: [features]
+    severity: HIGH
+    reason_code: RULE_CARD_VELOCITY
+    mode: ACTIVE
+  - id: UID_VELOCITY_24H
+    expr: "uid_cnt_24h >= 15"
+    requires: [features]
+    severity: MEDIUM
+    reason_code: RULE_UID_VELOCITY
+    mode: ACTIVE
+  - id: AMOUNT_VS_PROFILE_MEDIAN
+    expr: "card_prior_n >= 3 and amount > 8 * card_amt_median"
+    requires: [request, profile]
+    severity: MEDIUM
+    reason_code: RULE_AMOUNT_VS_HISTORY
+    mode: ACTIVE
+  - id: BILLING_REGION_CHANGE
+    expr: "card_region_changed == 1"
+    requires: [profile]
+    severity: LOW
+    reason_code: RULE_REGION_CHANGE
+    mode: ACTIVE
+  - id: FIRST_SEEN_DEVICE
+    expr: "card_prior_n >= 3 and card_new_device == 1"
+    requires: [profile]
+    severity: LOW
+    reason_code: RULE_NEW_DEVICE
+    mode: ACTIVE
+  - id: FIRST_SEEN_EMAIL_DOMAIN
+    expr: "card_prior_n >= 3 and card_new_email == 1"
+    requires: [profile]
+    severity: LOW
+    reason_code: RULE_NEW_EMAIL
+    mode: SHADOW
+  - id: HIGH_RISK_PRODUCT_AMOUNT
+    expr: "product_type == 'C' and amount >= 300"
+    requires: [request]
+    severity: MEDIUM
+    reason_code: RULE_PRODUCT_AMOUNT
+    mode: ACTIVE
+  - id: VERY_HIGH_AMOUNT
+    expr: "amount >= 5000"
+    requires: [request]
+    severity: MEDIUM
+    reason_code: RULE_HIGH_AMOUNT
+    mode: ACTIVE
+  - id: MERCHANT_RISK
+    expr: "enr_merchant_risk >= 0.9"
+    requires: [enrichment]
+    severity: HIGH
+    reason_code: RULE_MERCHANT_RISK
+    mode: DISABLED
+    disabled_reason: NO_DATA_SOURCE
+  - id: IP_RISK
+    expr: "enr_ip_risk >= 0.9"
+    requires: [enrichment]
+    severity: HIGH
+    reason_code: RULE_IP_RISK
+    mode: DISABLED
+    disabled_reason: NO_DATA_SOURCE

@@ -1,0 +1,13 @@
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY ml-service/requirements-serving.txt ml-service/requirements-train.txt ./
+RUN pip install --no-cache-dir -r requirements-train.txt
+COPY ml-service/vajra ./vajra
+COPY ml-service/batch_worker ./batch_worker
+COPY config ./config
+COPY contracts ./contracts
+ENV VAJRA_CONFIG_DIR=/app/config VAJRA_CONTRACTS_DIR=/app/contracts PYTHONUNBUFFERED=1
+RUN useradd -r -u 10001 app && mkdir -p /data/work /artifacts && chown app /data/work /artifacts
+USER app
+CMD ["python", "-m", "batch_worker.worker"]

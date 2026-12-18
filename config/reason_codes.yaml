@@ -1,0 +1,31 @@
+# Versioned reason-code catalogue. Feature contributions map to codes by feature-name prefix
+# (longest prefix wins). customer_text is the only text that may reach a customer.
+version: "reasons-2026.12.17-1"
+codes:
+  VELOCITY_CARD:        { internal: "High recent transaction velocity on the card", customer: "Unusual recent card activity", features: ["card_cnt_", "card_amt_1h", "card_amt_6h", "card_amt_24h"] }
+  VELOCITY_CARD_REGION: { internal: "High velocity on card + billing region", customer: "Unusual recent card activity", features: ["card_region_cnt_", "card_region_amt_"] }
+  VELOCITY_UID:         { internal: "High velocity on card + region + email identity", customer: "Unusual recent card activity", features: ["uid_cnt_", "uid_amt_"] }
+  AMOUNT_PATTERN:       { internal: "Transaction amount pattern", customer: "Transaction amount", features: ["amount", "log_amount", "cents"] }
+  AMOUNT_VS_HISTORY:    { internal: "Amount unusual versus card history", customer: "Transaction amount unusual for this card", features: ["card_amt_median", "card_amt_to_median"] }
+  CARD_HISTORY:         { internal: "Card history (age / recency / count)", customer: "Card usage history", features: ["card_prior_n", "card_secs_since_first", "card_secs_since_last"] }
+  NEW_DEVICE:           { internal: "Device not previously seen for card", customer: "New device", features: ["card_new_device"] }
+  EMAIL_RISK:           { internal: "Email domain risk or first-seen email domain", customer: "Account details", features: ["email_domain", "card_new_email", "x_R_emaildomain"] }
+  DEVICE_RISK:          { internal: "Device type / device risk", customer: "Device", features: ["device_type", "device_token"] }
+  LOCATION_RISK:        { internal: "Billing region / distance / region change", customer: "Location", features: ["billing_region", "distance", "card_region_changed"] }
+  PRODUCT_RISK:         { internal: "Product type risk", customer: "Transaction type", features: ["product_type", "channel"] }
+  CARD_PROFILE:         { internal: "Card attributes (issuer / type)", customer: "Card details", features: ["ca_"] }
+  TIME_PATTERN:         { internal: "Time-of-day pattern (relative)", customer: "Transaction time", features: ["hour"] }
+  VENDOR_SIGNALS:       { internal: "IEEE-CIS vendor aggregate signals (demonstrator only)", customer: "Transaction risk signals", features: ["x_"] }
+  RULE_CARD_VELOCITY:   { internal: "Rule: card velocity above limit", customer: "Unusual recent card activity", features: [] }
+  RULE_UID_VELOCITY:    { internal: "Rule: identity velocity above limit", customer: "Unusual recent card activity", features: [] }
+  RULE_AMOUNT_VS_HISTORY: { internal: "Rule: amount above k x profile median", customer: "Transaction amount unusual for this card", features: [] }
+  RULE_REGION_CHANGE:   { internal: "Rule: billing region changed vs profile", customer: "Location", features: [] }
+  RULE_NEW_DEVICE:      { internal: "Rule: first-seen device for card", customer: "New device", features: [] }
+  RULE_NEW_EMAIL:       { internal: "Rule: first-seen email domain for card", customer: "Account details", features: [] }
+  RULE_PRODUCT_AMOUNT:  { internal: "Rule: high-risk product type with high amount", customer: "Transaction type", features: [] }
+  RULE_HIGH_AMOUNT:     { internal: "Rule: very high amount", customer: "Transaction amount", features: [] }
+  RULE_MERCHANT_RISK:   { internal: "Rule: merchant risk (no data source)", customer: "Transaction risk signals", features: [] }
+  RULE_IP_RISK:         { internal: "Rule: IP risk (no data source)", customer: "Transaction risk signals", features: [] }
+  LIST_BLOCK:           { internal: "Entity on block list", customer: "Transaction declined by policy", features: [] }
+  LIST_ALLOW:           { internal: "Entity on allow list", customer: "Approved", features: [] }
+  DEGRADED_POLICY:      { internal: "Model unavailable; decided by rules, lists and amount band", customer: "Transaction risk signals", features: [] }

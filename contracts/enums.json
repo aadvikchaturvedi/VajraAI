@@ -1,0 +1,14 @@
+{
+  "risk_level": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+  "decision": ["ALLOW", "STEP_UP", "REVIEW", "BLOCK"],
+  "degraded_reason": ["MODEL_SKIPPED", "FEATURES_UNAVAILABLE", "DB_UNAVAILABLE"],
+  "job_type": ["INGEST", "SCORE"],
+  "job_status": ["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"],
+  "alert_status": ["OPEN", "IN_CASE", "DISMISSED"],
+  "case_status": ["OPEN", "INVESTIGATING", "PENDING_APPROVAL", "CONFIRMED_FRAUD", "FALSE_POSITIVE", "CLOSED_NO_ACTION"],
+  "user_role": ["ADMIN", "ANALYST", "VIEWER"],
+  "list_type": ["ALLOW", "BLOCK"],
+  "entity_type": ["card", "uid", "email_domain", "device"],
+  "prediction_set_status": ["BUILDING", "ACTIVE", "SUPERSEDED", "FAILED"],
+  "severity": ["LOW", "MEDIUM", "HIGH"]
+}

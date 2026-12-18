@@ -1,0 +1,125 @@
+{
+  "data": {
+    "rows": 590540,
+    "train": 354324,
+    "val": 97362,
+    "holdout": 99547,
+    "holdout_fraud": 3424,
+    "holdout_prevalence": 0.0344
+  },
+  "machine": {
+    "cpus": 12,
+    "train_threads": 8,
+    "latency_threads": 1
+  },
+  "models": {
+    "lightgbm_full": {
+      "description": "LightGBM, full feature set (1074 trees)",
+      "roc_auc": 0.8868,
+      "pr_auc": 0.5097,
+      "at_2pct_alert_rate": {
+        "recall": 0.3715,
+        "precision": 0.7071,
+        "holdout_alert_rate": 0.0181
+      },
+      "train_seconds": 56.8,
+      "single_row_latency": {
+        "p50_ms": 0.173,
+        "p99_ms": 0.22
+      },
+      "batch_rows_per_second": 48686,
+      "model_size_mb": 15.31,
+      "features": 459
+    },
+    "lightgbm_canonical": {
+      "description": "LightGBM, canonical feature set (341 trees)",
+      "roc_auc": 0.8059,
+      "pr_auc": 0.1986,
+      "at_2pct_alert_rate": {
+        "recall": 0.1723,
+        "precision": 0.3408,
+        "holdout_alert_rate": 0.0174
+      },
+      "train_seconds": 11.9,
+      "single_row_latency": {
+        "p50_ms": 0.045,
+        "p99_ms": 0.055
+      },
+      "batch_rows_per_second": 226121,
+      "model_size_mb": 4.81,
+      "features": 42
+    },
+    "iforest": {
+      "description": "Isolation Forest (200 trees, unsupervised)",
+      "roc_auc": 0.7732,
+      "pr_auc": 0.1143,
+      "at_2pct_alert_rate": {
+        "recall": 0.1916,
+        "precision": 0.1768,
+        "holdout_alert_rate": 0.0373
+      },
+      "train_seconds": 0.5,
+      "single_row_latency": {
+        "p50_ms": 2.766,
+        "p99_ms": 3.208
+      },
+      "batch_rows_per_second": 185010,
+      "model_size_mb": 4.19,
+      "features": 455
+    },
+    "ae": {
+      "description": "MLP autoencoder 128-32-128 on legitimate rows (reconstruction error)",
+      "roc_auc": 0.7685,
+      "pr_auc": 0.1256,
+      "at_2pct_alert_rate": {
+        "recall": 0.2097,
+        "precision": 0.196,
+        "holdout_alert_rate": 0.0368
+      },
+      "train_seconds": 4.9,
+      "single_row_latency": {
+        "p50_ms": 0.054,
+        "p99_ms": 0.08
+      },
+      "batch_rows_per_second": 225849,
+      "model_size_mb": 4.03,
+      "features": 455
+    },
+    "lightgbm_full_plus_iforest": {
+      "description": "LightGBM full + iforest score as a feature (score ranks #2 of 460 by gain)",
+      "roc_auc": 0.8857,
+      "pr_auc": 0.5106,
+      "at_2pct_alert_rate": {
+        "recall": 0.3724,
+        "precision": 0.7021,
+        "holdout_alert_rate": 0.0182
+      },
+      "train_seconds": 101.4,
+      "single_row_latency": {
+        "p50_ms": 3.107,
+        "p99_ms": 3.951
+      },
+      "batch_rows_per_second": 20884,
+      "model_size_mb": 32.38,
+      "features": 460
+    },
+    "lightgbm_full_plus_ae": {
+      "description": "LightGBM full + ae score as a feature (score ranks #1 of 460 by gain)",
+      "roc_auc": 0.8894,
+      "pr_auc": 0.5144,
+      "at_2pct_alert_rate": {
+        "recall": 0.3674,
+        "precision": 0.7024,
+        "holdout_alert_rate": 0.018
+      },
+      "train_seconds": 77.6,
+      "single_row_latency": {
+        "p50_ms": 0.297,
+        "p99_ms": 0.959
+      },
+      "batch_rows_per_second": 29255,
+      "model_size_mb": 23.89,
+      "features": 460
+    }
+  }
+}

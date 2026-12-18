@@ -1,3 +1,5 @@
+# LEGACY (2026-12-17): TabularTransformer prototype. NOT on any decision path and not maintained.
+# The core uses ml-service/vajra (LightGBM). Kept for reference only; uses pickle and has known leakage.
 import os
 import sys
 import pickle

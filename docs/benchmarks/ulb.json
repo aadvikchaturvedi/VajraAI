@@ -1,0 +1,97 @@
+{
+  "data": {
+    "rows": 284807,
+    "train": 167287,
+    "val": 48509,
+    "holdout": 52699,
+    "holdout_fraud": 70,
+    "train_fraud": 359
+  },
+  "models": {
+    "lightgbm": {
+      "description": "LightGBM, 30 ULB features (271 trees)",
+      "roc_auc": 0.9747,
+      "pr_auc": 0.7692,
+      "at_2pct_alert_rate": {
+        "recall": 0.8286,
+        "precision": 0.0635,
+        "holdout_alert_rate": 0.0173
+      },
+      "train_seconds": 2.6,
+      "single_row_latency": {
+        "p50_ms": 0.023,
+        "p99_ms": 0.027
+      },
+      "batch_rows_per_second": 654151,
+      "model_size_mb": 0.97
+    },
+    "iforest": {
+      "description": "Isolation Forest (200 trees, unsupervised)",
+      "roc_auc": 0.9399,
+      "pr_auc": 0.0356,
+      "at_2pct_alert_rate": {
+        "recall": 0.5286,
+        "precision": 0.0493,
+        "holdout_alert_rate": 0.0143
+      },
+      "train_seconds": 0.3,
+      "single_row_latency": {
+        "p50_ms": 2.748,
+        "p99_ms": 3.111
+      },
+      "batch_rows_per_second": 263506,
+      "model_size_mb": 3.59
+    },
+    "ae": {
+      "description": "MLP autoencoder 128-32-128 on legitimate rows",
+      "roc_auc": 0.9206,
+      "pr_auc": 0.6104,
+      "at_2pct_alert_rate": {
+        "recall": 0.8143,
+        "precision": 0.0194,
+        "holdout_alert_rate": 0.0558
+      },
+      "train_seconds": 2.8,
+      "single_row_latency": {
+        "p50_ms": 0.043,
+        "p99_ms": 0.053
+      },
+      "batch_rows_per_second": 3066830,
+      "model_size_mb": 0.53
+    },
+    "lightgbm_plus_iforest": {
+      "description": "LightGBM + iforest score as a feature (ranks #9 of 31 by gain)",
+      "roc_auc": 0.9755,
+      "pr_auc": 0.7777,
+      "at_2pct_alert_rate": {
+        "recall": 0.8571,
+        "precision": 0.0699,
+        "holdout_alert_rate": 0.0163
+      },
+      "train_seconds": 2.4,
+      "single_row_latency": {
+        "p50_ms": 2.768,
+        "p99_ms": 3.1
+      },
+      "batch_rows_per_second": 206259,
+      "model_size_mb": 4.27
+    },
+    "lightgbm_plus_ae": {
+      "description": "LightGBM + ae score as a feature (ranks #6 of 31 by gain)",
+      "roc_auc": 0.9767,
+      "pr_auc": 0.7815,
+      "at_2pct_alert_rate": {
+        "recall": 0.8571,
+        "precision": 0.0703,
+        "holdout_alert_rate": 0.0162
+      },
+      "train_seconds": 5.0,
+      "single_row_latency": {
+        "p50_ms": 0.073,
+        "p99_ms": 0.114
+      },
+      "batch_rows_per_second": 656933,
+      "model_size_mb": 1.31
+    }
+  }
+}

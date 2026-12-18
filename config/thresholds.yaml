@@ -1,0 +1,9 @@
+# Operating points, fitted on the VALIDATION split only and stored with the model.
+# block: lowest score whose validation precision >= block_min_precision, but never alerting more
+#        than block_max_alert_rate of validation traffic (fallback: top block_fallback_rate).
+# review / step_up: score at the given validation alert rate (share of transactions at or above).
+block_min_precision: 0.80
+block_max_alert_rate: 0.005
+block_fallback_rate: 0.002
+review_alert_rate: 0.02
+step_up_alert_rate: 0.05

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vajra
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vajra
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -U vajra" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create test databases
+        run: psql -h localhost -p 5433 -U vajra -d vajra -f scripts/pg-init/01-test-dbs.sql
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml-service/requirements-*.txt
+
+      - name: Install platform-api
+        working-directory: server
+        run: npm ci
+
+      - name: platform-api tests
+        working-directory: server
+        run: npm test
+
+      - name: Install ml-service
+        working-directory: ml-service
+        run: pip install -r requirements-dev.txt
+
+      - name: ml-service tests
+        working-directory: ml-service
+        run: python -m pytest -q
+
+      - name: Web console typecheck and build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build

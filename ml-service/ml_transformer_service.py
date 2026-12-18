@@ -325,13 +325,12 @@ def _unified_detect(data: List[TransactionInput]) -> List[PredictResponse]:
         miss_col = f'{col}_missing'
         df[miss_col] = (df[col] < -0.5).astype(np.float32)
 
-    for c in usable_cats:
-        if c not in df.columns:
-            df[c] = 'MISSING'
-
-    for c in usable_nums:
-        if c not in df.columns:
-            df[c] = -1.0
+    # Add every column the model expects but the request did not carry, in one
+    # concat (column-by-column inserts fragment the frame).
+    missing_cols = {c: 'MISSING' for c in usable_cats if c not in df.columns}
+    missing_cols.update({c: -1.0 for c in usable_nums if c not in df.columns})
+    if missing_cols:
+        df = pd.concat([df, pd.DataFrame(missing_cols, index=df.index)], axis=1)
 
     df = freq_encoder.transform(df, usable_cats)
 
